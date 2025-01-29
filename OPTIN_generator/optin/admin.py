@@ -14,6 +14,10 @@ class AdminUser_account(admin.ModelAdmin):
     list_display=['user', 'credit']
 
 
+
+@admin.register(DNDFile)
+class adminDNDfile(admin.ModelAdmin):
+    list_display=['user', 'dnd_file','non_dnd_file', 'created_at', 'uploaded_file']
 #// change the site name
 
 admin.site.site_header = "DKoptin"

@@ -13,7 +13,7 @@ urlpatterns=[
     path('headerfooter', views.headerfooter, name='headerfooter'),
     path('upload_csv', views.upload_csv, name="upload_csv"),
     path('dlt_all', views.dlt_all, name='dlt_all'),
-    path('user_profile', views.user_profile, name='user_profile')
-
-
+    path('user_profile', views.user_profile, name='user_profile'),
+    path('dnd_data_filter', views.dnd_data_filter, name='dnd_data_filter')
+    
 ]+ static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

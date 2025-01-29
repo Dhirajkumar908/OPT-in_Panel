@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block css %}{% endblock %}
+
+{% block content %}
+
+<div class="row">
+    <div class="col mx-3">
+        <p>UP load file</p>
+        {% comment %} <form method="post" enctype="multipart/form-data" action="{% url 'upload_csv' %}"> {% endcomment %}
+        <form method="post" enctype='multipart/form-data' action="{% url 'dnd_data_filter' %}">
+        {% csrf_token %}
+        {{form}}
+        <button type="submit">submit</button>
+        </form>
+        {% if msg %}
+        {{msg}}
+        {% endif %}
+
+    </div>
+</div>
+
+<div>
+    <h2>Saved Files</h2>
+<ul>
+    {% for file in user_files %}
+        <li>
+            {{ file.file_type }} - 
+            <a href="{{ file.dnd_file.url }}" download>Download DND File</a> |
+            <a href="{{ file.non_dnd_file.url }}" download>Download NON-DND File</a><span>{{file.created_at}}</span>
+        </li>
+    {% endfor %}
+</ul>
+</div>
+
+{% endblock %}

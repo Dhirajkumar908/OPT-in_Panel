@@ -35,10 +35,10 @@
               <a class="nav-link display-4" href="{% url 'headerfooter' %}"
                 style="font-size: 20px; color: rgb(252, 251, 251)">Add HeaderFooter</a>
             </li>
-            {% comment %} <li class="nav-item">
-              <a class="nav-link display-4" href="/blog/"
-                style="font-size: 20px; color: rgb(252, 251, 251)">Blogs</a>
-            </li> {% endcomment %}
+          <li class="nav-item">
+              <a class="nav-link display-4" href="{% url 'dnd_data_filter' %}"
+                style="font-size: 20px; color: rgb(252, 251, 251)">DND Filter</a>
+            </li> 
           </ul>
           <div class="d-lg-flex col-lg-3 justify-content-lg-end">
             <a class="btn bg-primary-subtle mx-2  " href="/admin/" target="_blank">Admin</a>
@@ -55,7 +55,7 @@
   </div>
 
   <div class="row mb-4">
-    <div class="col-9 mt-2 bg-light" style="overflow: auto; border-right: 1px solid gray">
+    <div class="col-9 mt-2 " style="overflow: auto;">
       {% block content %} {% endblock %}
     </div>
     <div class="col mx-1 mt-2" style="min-height: 75vh">

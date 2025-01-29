@@ -1,15 +1,16 @@
 import csv
 from django.shortcuts import render, redirect
 from django.http import HttpResponse, response
-from .forms import OptINforms
+from .forms import OptINforms, file_upload
 from .models import *
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import user_passes_test
-
-
-
+import os
+import pandas as pd
+import pyodbc
+from django.conf import settings
 
 def is_user_authenticated(user):
     return user.is_authenticated
@@ -37,7 +38,7 @@ def user_logout(request):
 @user_passes_test(is_user_authenticated, login_url='userlogin')
 def Add_OPTIN(request):
     if request.method == 'POST':
-        # fm = OptINforms(request.POST, request.FILES)
+        #fm = OptINforms(request.POST, request.FILES)
         try:
             user=request.user
             name=request.POST.get('name')
@@ -145,4 +146,124 @@ def user_profile(request):
     credits=User_account.objects.filter(user=user)
     return render(request, 'user_profile.html', {'user':user, 'credits':credits})
 
+
+#DND filter 
+def filter_no(mob_numbers, connection, cursor):
+    cursor.fast_executemany=True
+    cursor.executemany("INSERT INTO #TempNumbers (dndNo) VALUES(?)",[(num,) for num in mob_numbers])
+    connection.commit()
+    query ="""
+    SELECT tblDND.dndNo
+    FROM tblDND
+    INNER JOIN #TempNumbers ON tblDND.dndNo = #TempNumbers.dndNo
+    """
+    cursor.execute(query)
+    result_set = cursor.fetchall()
+    cursor.execute("TRUNCATE TABLE #TempNumbers")
+    connection.commit()
+    print("filtering data")
+    return {num[0] for num in result_set}
+
+
+# def save_file(dnd_no, non_dnd, output_formate, request):
+#     print('saving files')
+#     user=request.user.username
+#     # Define the directory path for saving files
+#     media_path = os.path.join(settings.MEDIA_ROOT, f"dnd_files/{user}")
+#     os.makedirs(media_path, exist_ok=True)
+#     if output_formate=="csv":
+#         pd.DataFrame(dnd_no).to_csv(os.path.join(media_path,f"DND_numbers_{user}.csv"), index=False, header=False)
+#         pd.DataFrame(non_dnd).to_csv(os.path.join(media_path,f"NON_DND_numbers_{user}.csv"), index=False, header=False)
+#     else:
+#         with open(os.path.join(media_path,f"DND_Numbers_{user}.txt"), "w") as file:
+#             file.write("\n".join(dnd_no)+"\n")
+#         with open(os.path.join(media_path,f"NON_DND_Numbers_{user}.txt"),"w") as file:
+#             file.write("\n".join(non_dnd)+"\n")
+
+def save_file(dnd_no, non_dnd, output_formate, request):
+    print('Saving files...')
+    user = request.user
+
+    # Define the directory path for saving files
+    media_path = os.path.join(settings.MEDIA_ROOT, f"dnd_files/{user.username}")
+    os.makedirs(media_path, exist_ok=True)  # Ensure directory exists
+
+    dnd_file_path = None
+    non_dnd_file_path = None
+
+    if output_formate == "csv":
+        dnd_file_path = os.path.join(media_path, f"DND_numbers_{user.username}.csv")
+        non_dnd_file_path = os.path.join(media_path, f"NON_DND_numbers_{user.username}.csv")
+
+        pd.DataFrame(dnd_no).to_csv(dnd_file_path, index=False, header=False)
+        pd.DataFrame(non_dnd).to_csv(non_dnd_file_path, index=False, header=False)
+    else:
+        dnd_file_path = os.path.join(media_path, f"DND_Numbers_{user.username}.txt")
+        non_dnd_file_path = os.path.join(media_path, f"NON_DND_Numbers_{user.username}.txt")
+
+        with open(dnd_file_path, "w") as file:
+            file.write("\n".join(dnd_no) + "\n")
+
+        with open(non_dnd_file_path, "w") as file:
+            file.write("\n".join(non_dnd) + "\n")
+
+    # Save file information in the database
+    dnd_file = DNDFile.objects.create(
+        user=user,
+        dnd_file=f"dnd_files/{user.username}/DND_numbers_{user.username}.{output_formate}",
+        non_dnd_file=f"dnd_files/{user.username}/NON_DND_numbers_{user.username}.{output_formate}"
+    )
+    
+    print(f"Files saved successfully: {dnd_file}")
+
+    return dnd_file  # Return the save
+
+
+def DND_filter(file, output_formate, request):
+    dnd_no=[]
+    non_dnd=[]
+    conn_string ='DRIVER={SQL Server}; SERVER=10.0.200.59; DATABASE=smppModem; UID=dndFiteruser; PWD=dndFiteruser1'
+    try:
+        connection=pyodbc.connect(conn_string)
+        cursor=connection.cursor()
+    except pyodbc.Error as ex:
+        sqlstate = ex.args[0]
+    cursor.execute("CREATE TABLE #TempNumbers (dndNo VARCHAR(15))")
+    data=pd.read_csv(file, chunksize=100000, header=None, dtype=str)
+    print("start")
+    for chunk in data:
+        mob_numbers={num for num in chunk[0].astype(str) if len(num)<=15}
+        db_no=filter_no(mob_numbers, connection, cursor)
+        dnd_no.extend(mob_numbers & db_no)
+        non_dnd.extend(mob_numbers - db_no )
+
+    save_file(dnd_no, non_dnd, output_formate, request)
+    dnd_no.clear()
+    non_dnd.clear()
+
+    cursor.execute("DROP TABLE #TempNumbers")
+    connection.commit()
+    cursor.close()
+    connection.close()
+
+@user_passes_test(is_user_authenticated, login_url='userlogin')
+def dnd_data_filter(request):
+    print("caled")
+    if request.method=="POST":
+        form=file_upload(request.POST, request.FILES)
+        if form.is_valid():
+            file=request.FILES["file"]
+            output_formate=request.POST['output_format']
+            response=DND_filter(file, output_formate,  request)
+            print("file submited")
+            print(request.FILES["file"])
+            form=file_upload()
+            msg='File uploaded succeesfuly wait is we are processing the file'
+            user_files = DNDFile.objects.filter(user=request.user)
+            return render(request, 'dnd.html', {'form':form, 'msg':msg, 'user_files':user_files})
+    else:
+        form=file_upload()
+        print("file not submited")
+        user_files = DNDFile.objects.filter(user=request.user)
+    return render(request, 'dnd.html', {'form':form, 'user_files':user_files})
 
