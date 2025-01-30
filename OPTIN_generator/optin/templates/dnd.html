@@ -4,34 +4,59 @@
 {% block css %}{% endblock %}
 
 {% block content %}
+<div class="container">
 
-<div class="row">
-    <div class="col mx-3">
-        <p>UP load file</p>
-        {% comment %} <form method="post" enctype="multipart/form-data" action="{% url 'upload_csv' %}"> {% endcomment %}
-        <form method="post" enctype='multipart/form-data' action="{% url 'dnd_data_filter' %}">
-        {% csrf_token %}
-        {{form}}
-        <button type="submit">submit</button>
-        </form>
-        {% if msg %}
-        {{msg}}
-        {% endif %}
-
+    <div class="row">
+        <div class="col-6">
+            
+           
+        </div>
     </div>
+    
+    {% if msg %}
+    {{msg}}
+    {% endif %}
+
+    <h4>Saved Files</h4>
+    <table class="table" border="1">
+        <thead>
+            <td>User Name</td>
+            <td>DND file</td>
+            <td>Non DND file</td>
+            <td>Create time</td>
+        </thead>
+        {% for file in user_files %}
+        
+        <tbody >
+            <td>{{file.user}}</td>
+            <td><a href="{{ file.dnd_file.url }}" download>Download DND File</a></td>
+            <td><a href="{{ file.non_dnd_file.url }}" download>Download NON-DND File</a></td>
+            <td>{{file.created_at}}</td>
+        </tbody>
+        {% endfor %}
+    </table>
 </div>
 
-<div>
-    <h2>Saved Files</h2>
-<ul>
-    {% for file in user_files %}
-        <li>
-            {{ file.file_type }} - 
-            <a href="{{ file.dnd_file.url }}" download>Download DND File</a> |
-            <a href="{{ file.non_dnd_file.url }}" download>Download NON-DND File</a><span>{{file.created_at}}</span>
-        </li>
-    {% endfor %}
-</ul>
-</div>
+{% endblock %}
 
+ 
+{% block sidebar %}
+
+<h4>DND Filter</h4>
+<form method="post" enctype="multipart/form-data" class="p-3  border rounded shadow-sm">
+    {% csrf_token %}
+    <div class="mb-3">
+        <label class="form-label ">{{ form.file.label }}</label>
+        {{ form.file }}
+    </div>
+    <div class="mb-3 ">
+        <label class="form-label ">{{ form.output_format.label }}</label>
+        <div class="form-check">
+            {{ form.output_format }}
+        </div>
+    </div>
+    <div class="mb-3">
+      <button type="submit" class="btn btn-primary">Upload</button>
+    </div>
+</form>
 {% endblock %}

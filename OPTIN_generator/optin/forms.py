@@ -5,7 +5,6 @@ from .models import *
 
 class OptINforms(forms.ModelForm):
     # data = forms.DateField(widget=forms.SelectDateWidget)
-    
     class Meta:
         model=OptIN
         fields=["name","email","number","data","HeaderFooter"]
@@ -18,5 +17,7 @@ class file_upload(forms.Form):
         ('txt', 'Txt formate')
     ]
     output_format=forms.ChoiceField(choices=output_format_choise, widget=forms.RadioSelect, label="Select output format")
-    file=forms.FileField()
+    file=forms.FileField(widget=forms.FileInput(attrs={'class': 'form-control'}),label="Upload File")
+
+
        
