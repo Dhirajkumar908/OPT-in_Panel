@@ -222,7 +222,7 @@ def save_file(dnd_no, non_dnd, output_formate, request):
 def DND_filter(file, output_formate, request):
     dnd_no=[]
     non_dnd=[]
-    conn_string ='DRIVER={SQL Server}; SERVER=xxxxx; DATABASE=smppModem; UID=xxxx; PWD=dndFiteruser1'
+    conn_string =os.getenv('DATABASE_URL')
     try:
         connection=pyodbc.connect(conn_string)
         cursor=connection.cursor()
