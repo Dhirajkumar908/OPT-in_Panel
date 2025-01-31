@@ -222,7 +222,7 @@ def save_file(dnd_no, non_dnd, output_formate, request):
 def DND_filter(file, output_formate, request):
     dnd_no=[]
     non_dnd=[]
-    conn_string ='DRIVER={SQL Server}; SERVER=10.0.200.59; DATABASE=smppModem; UID=dndFiteruser; PWD=dndFiteruser1'
+    conn_string ='DRIVER={SQL Server}; SERVER=xxxxx; DATABASE=smppModem; UID=xxxx; PWD=dndFiteruser1'
     try:
         connection=pyodbc.connect(conn_string)
         cursor=connection.cursor()
@@ -237,7 +237,8 @@ def DND_filter(file, output_formate, request):
         dnd_no.extend(mob_numbers & db_no)
         non_dnd.extend(mob_numbers - db_no )
 
-    save_file(dnd_no, non_dnd, output_formate, request)
+    response=save_file(dnd_no, non_dnd, output_formate, request)
+   
     dnd_no.clear()
     non_dnd.clear()
 
@@ -255,10 +256,11 @@ def dnd_data_filter(request):
             file=request.FILES["file"]
             output_formate=request.POST['output_format']
             response=DND_filter(file, output_formate,  request)
+            
             print("file submited")
             print(request.FILES["file"])
             form=file_upload()
-            msg='File uploaded succeesfuly wait is we are processing the file'
+            msg='DND filter done successfuly'
             user_files = DNDFile.objects.filter(user=request.user)
             return render(request, 'dnd.html', {'form':form, 'msg':msg, 'user_files':user_files})
     else:
