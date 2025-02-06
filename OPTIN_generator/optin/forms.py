@@ -17,7 +17,7 @@ class file_upload(forms.Form):
         ('txt', 'Txt formate')
     ]
     output_format=forms.ChoiceField(choices=output_format_choise, widget=forms.RadioSelect, label="Select output format")
-    file=forms.FileField(widget=forms.FileInput(attrs={'class': 'form-control'}),label="Upload File")
+    file=forms.FileField(widget=forms.FileInput(attrs={'class': 'form-control'}),label="Upload File", )
 
 
        

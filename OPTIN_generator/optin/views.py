@@ -180,10 +180,10 @@ def filter_no(mob_numbers, connection, cursor):
 #         with open(os.path.join(media_path,f"NON_DND_Numbers_{user}.txt"),"w") as file:
 #             file.write("\n".join(non_dnd)+"\n")
 
+#saving dnd and non dnd data in to files 
 def save_file(dnd_no, non_dnd, output_formate, request):
     print('Saving files...')
     user = request.user
-
     # Define the directory path for saving files
     media_path = os.path.join(settings.MEDIA_ROOT, f"dnd_files/{user.username}")
     os.makedirs(media_path, exist_ok=True)  # Ensure directory exists
@@ -209,16 +209,15 @@ def save_file(dnd_no, non_dnd, output_formate, request):
 
     # Save file information in the database
     dnd_file = DNDFile.objects.create(
-        user=user,
-        dnd_file=f"dnd_files/{user.username}/DND_numbers_{user.username}.{output_formate}",
-        non_dnd_file=f"dnd_files/{user.username}/NON_DND_numbers_{user.username}.{output_formate}"
-    )
+                user=user,
+                dnd_file=f"dnd_files/{user.username}/DND_numbers_{user.username}.{output_formate}",
+                non_dnd_file=f"dnd_files/{user.username}/NON_DND_numbers_{user.username}.{output_formate}"
+            )
     
     print(f"Files saved successfully: {dnd_file}")
-
     return dnd_file  # Return the save
 
-
+#prosecc the dnd file and file number from dnd data base
 def DND_filter(file, output_formate, request):
     dnd_no=[]
     non_dnd=[]
@@ -236,7 +235,7 @@ def DND_filter(file, output_formate, request):
         db_no=filter_no(mob_numbers, connection, cursor)
         dnd_no.extend(mob_numbers & db_no)
         non_dnd.extend(mob_numbers - db_no )
-
+    #calling save file function to save dnd and nondnd data file 
     response=save_file(dnd_no, non_dnd, output_formate, request)
    
     dnd_no.clear()
@@ -247,25 +246,53 @@ def DND_filter(file, output_formate, request):
     cursor.close()
     connection.close()
 
+#get request to filter DND data
 @user_passes_test(is_user_authenticated, login_url='userlogin')
 def dnd_data_filter(request):
-    print("caled")
-    if request.method=="POST":
-        form=file_upload(request.POST, request.FILES)
-        if form.is_valid():
-            file=request.FILES["file"]
-            output_formate=request.POST['output_format']
-            response=DND_filter(file, output_formate,  request)
-            
-            print("file submited")
-            print(request.FILES["file"])
-            form=file_upload()
-            msg='DND filter done successfuly'
-            user_files = DNDFile.objects.filter(user=request.user)
-            return render(request, 'dnd.html', {'form':form, 'msg':msg, 'user_files':user_files})
-    else:
-        form=file_upload()
-        print("file not submited")
-        user_files = DNDFile.objects.filter(user=request.user)
-    return render(request, 'dnd.html', {'form':form, 'user_files':user_files})
+    print("dnd_data_filter called")
 
+    if request.method == "POST":
+        form = file_upload(request.POST, request.FILES)
+
+        if form.is_valid():
+            file = request.FILES["file"]
+            output_format = request.POST["output_format"]
+            file_name = file.name
+
+            if file_name.endswith('.txt'):
+                count = sum(1 for line in file if line.strip())
+                file.seek(0)  # Reset file pointer for further use
+                # Fetch user credit
+                credit = DND_credit.objects.filter(user_name=request.user).values('credit').first()
+                user_credit = credit.get('credit', 0) if credit else 0  # Default to 0 if no record
+
+                print(f"User Credit: {user_credit}, Required: {count}")
+
+                if user_credit >= count:
+                    response = DND_filter(file, output_format, request)
+                    # Update user credit in database
+                    new_credit=user_credit-count
+                    DND_credit.objects.filter(user_name=request.user).update(credit=new_credit)
+                    msg = "DND filter done successfully"
+                else:
+                    msg = "You don't have sufficient credit to filter the data"
+
+            else:
+                msg = "Invalid file format. Only .txt files are allowed."
+
+        else:
+            msg = "Invalid form submission."
+
+    else:
+        form = file_upload()
+        msg = None  # No message on GET request
+
+    user_files = DNDFile.objects.filter(user=request.user)  # Fetch only once
+    return render(request, 'dnd.html', {'form': form, 'msg': msg, 'user_files': user_files})
+
+
+#delete DND and NON dnd files 
+def delete_dndfile(request, id):
+    instance=DNDFile.objects.filter(user=request.user, id=id)
+    instance.delete()
+    return redirect('dnd_data_filter')

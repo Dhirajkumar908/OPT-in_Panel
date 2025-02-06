@@ -3,6 +3,11 @@
 {% block css %}
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
 <link href="{% static 'css/stylesheet.css' %}" rel="stylesheet" type="text/css" />
+<style>
+  .btn {
+    padding: 0px 5px 0px 5px;
+}
+</style>
 {% endblock %} 
 {% block content %}
 
@@ -162,9 +167,9 @@
   {% endfor %} {% else %}
   <div class="text-center mb-5 mx-5 p-5">
     <img src="{% static 'img/giphy.gif' %}" alt="" class="emoji" />
-    <h1 class="alert bg-success-subtle text-center">
-      There is no any OPT-in Please Add user detaiils to Ganerate OPT-in
-    </h1>
+    <h4 class="alert bg-success-subtle text-center">
+      There is no any OPT-in <br>Please Add user detaiils to Ganerate OPT-in
+    </h4>
   </div>
 
   {% endif %}
@@ -176,7 +181,7 @@
 
 {% block sidebar %}
 <h4 class="text-center bg-success-subtle text-success p-2">Create OPT-in</h4>
-<form class="form-add" action="{% url 'Add_OPTIN' %}" method="post" enctype="multipart/form-data">
+<form class="form-add shadow-sm border p-2" action="{% url 'Add_OPTIN' %}" method="post" enctype="multipart/form-data">
   {% csrf_token %}
   <div class="mt-2">
     <label class="d-block">NAME</label>
@@ -218,11 +223,13 @@
 <hr />
 
 <!-- Button trigger modal -->
+ <section class="p-2">
 <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#exampleModal" style="width:130px">
   Bulk Upload
 </button> Upload csv file(.csv)
 <br>
 <a class="btn btn-danger mt-2" href="{% url 'dlt_all' %}" style="width:130px">Delete all</a>
+</section>
 <!-- Modal -->
 <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog">
