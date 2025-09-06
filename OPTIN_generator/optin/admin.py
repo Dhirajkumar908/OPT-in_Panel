@@ -27,11 +27,11 @@ class admin_DND_credit(admin.ModelAdmin):
 
 #// change the site name
 
-admin.site.site_header = "DKoptin"
+admin.site.site_header = "ConsentFlow"
 
 # #//change the site title
 
-admin.site.site_title = "DKoptin"
+admin.site.site_title = "ConsentFlow"
 
 #admin site intex title
-admin.site.index_title = 'OPT-IN Genarator Admin Dashbord'   
+admin.site.index_title = 'ConsentFlow Admin Dashbord'   

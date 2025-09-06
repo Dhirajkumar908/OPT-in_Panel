@@ -10,7 +10,7 @@ class HeaderFooter(models.Model):
     def __str__(self):
         return self.name
 
-# Create your models here.
+# Create optin models here.
 class OptIN(models.Model):
     user=models.ForeignKey(User, on_delete=models.CASCADE, null=True)
     name=models.CharField(max_length=20)

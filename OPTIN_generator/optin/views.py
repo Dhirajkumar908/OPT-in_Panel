@@ -15,6 +15,15 @@ from django.conf import settings
 def is_user_authenticated(user):
     return user.is_authenticated
 
+def index(request):
+    if request.user.is_authenticated:
+        userdata=User.objects.filter(id=request.user.id).values('username')
+        print(userdata)
+    else:
+        userdata=None
+        print("User not logged in")
+    return render(request, 'consent_management_landing.html', {"userdata":userdata})
+
 def userlogin(request):
     if request.method=="POST":
         username=request.POST.get('username')
@@ -25,13 +34,19 @@ def userlogin(request):
             return redirect('Add_OPTIN')
         else:
             messages='Enter valid User Name and Password'
-            return render(request, 'user.html', {'message':messages})
-    return render(request, 'user.html')
+            return render(request, 'login.html', {'message':messages})
+    return render(request, 'login.html')
 
 @user_passes_test(is_user_authenticated, login_url='userlogin')
 def user_logout(request):
     logout(request)
     return redirect('userlogin')
+
+
+@user_passes_test(is_user_authenticated, login_url='userlogin')
+def optin_createPage(request):
+    headerFooter=HeaderFooter.objects.all()
+    return render(request, 'CreateOptin.html', {'headerFooter':headerFooter})
 
 
 

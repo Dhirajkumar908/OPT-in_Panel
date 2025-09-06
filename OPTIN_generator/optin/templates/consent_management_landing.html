@@ -1,0 +1,178 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ConsentFlow - Smart Consent Management Platform</title>
+    <link rel="stylesheet" href="{% static 'css/consent_management.css' %}">
+    <style>
+
+    </style>
+</head>
+
+<body>
+    <header>
+        <nav class="container">
+            <a href="#" class="logo">ConsentFlow</a>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#api">API</a></li>
+                <li><a href="#pricing">Pricing</a></li>
+                <li><a href="#contact">Contact</a></li>
+                {% if userdata %}
+                <li><a href="{% url 'Add_OPTIN' %}">
+                    {% for user in userdata %}
+                    {{user.username}}
+                    {% endfor %}
+                </a></li>
+                {% else %}
+                 <li><a href="{% url 'userlogin' %}">
+                   Login
+                </a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container">
+                <h1>Smart Consent Management Made Simple</h1>
+                <p>Effortlessly manage customer opt-ins and opt-outs with our powerful API. Help brands maintain
+                    compliance and build trust with their customers.</p>
+                <div class="cta-buttons">
+                    <a href="#" class="btn btn-primary">Start Free Trial</a>
+                    <a href="#" class="btn btn-secondary">View Documentation</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="features" id="features">
+            <div class="container">
+                <h2 class="section-title">Why Choose ConsentFlow?</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">📊</div>
+                        <h3>Real-time Dashboard</h3>
+                        <p>View all your opt-in and opt-out clients in a beautiful, intuitive dashboard. Get insights
+                            into customer preferences and trends.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔌</div>
+                        <h3>RESTful API</h3>
+                        <p>Easy-to-integrate API that captures user consent seamlessly. Simple endpoints for storing and
+                            retrieving consent data.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🛡️</div>
+                        <h3>GDPR Compliant</h3>
+                        <p>Built with privacy regulations in mind. Ensure your brand stays compliant with GDPR, CCPA,
+                            and other privacy laws.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">⚡</div>
+                        <h3>Lightning Fast</h3>
+                        <p>High-performance infrastructure ensures your consent data is processed and available
+                            instantly across all your applications.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📈</div>
+                        <h3>Analytics & Reports</h3>
+                        <p>Detailed analytics on consent patterns, conversion rates, and customer preferences to
+                            optimize your marketing strategy.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔐</div>
+                        <h3>Enterprise Security</h3>
+                        <p>Bank-level security with encryption, secure API keys, and regular security audits to protect
+                            your customer data.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="how-it-works">
+            <div class="container">
+                <h2 class="section-title">How It Works</h2>
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <h3>Integrate API</h3>
+                        <p>Add our simple API endpoints to your website or app to start capturing user consent</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <h3>Collect Consent</h3>
+                        <p>Users' opt-in and opt-out preferences are automatically stored and organized by brand</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <h3>Manage & Analyze</h3>
+                        <p>Access your dashboard to view all consent data, generate reports, and stay compliant</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="api-section" id="api">
+            <div class="container">
+                <h2 class="section-title">Simple API Integration</h2>
+                <p style="text-align: center; font-size: 1.2rem; margin-bottom: 2rem;">Get started with just a few lines
+                    of code</p>
+
+                <div class="api-demo">
+                    <h3 style="margin-bottom: 1rem;">Store User Consent</h3>
+                    <pre>
+POST /api/v1/consent
+{
+  "brand_id": "your_brand_id",
+  "user_email": "user@example.com",
+  "consent_type": "marketing",
+  "status": "opt_in",
+  "timestamp": "2025-09-06T10:30:00Z"
+}</pre>
+
+                    <h3 style="margin: 2rem 0 1rem;">Get Opt-in Users</h3>
+                    <pre>
+GET /api/v1/brands/{brand_id}/opt-ins
+Response: {
+  "total": 1250,
+  "users": [
+    {
+      "email": "user@example.com",
+      "consent_date": "2025-09-06T10:30:00Z",
+      "consent_type": "marketing"
+    }
+  ]
+}</pre>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta-section">
+            <div class="container">
+                <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">Ready to Get Started?</h2>
+                <p style="font-size: 1.3rem; margin-bottom: 2rem;">Join hundreds of brands already using ConsentFlow to
+                    manage customer consent</p>
+                <div class="cta-buttons">
+                    <a href="#" class="btn btn-primary" style="background: white; color: #667eea;">Start Free Trial</a>
+                    <a href="#" class="btn btn-secondary">Schedule Demo</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 ConsentFlow. All rights reserved. | Privacy Policy | Terms of Service</p>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/consent_m.js' %}"></script>
+
+
+</body>
+
+</html>

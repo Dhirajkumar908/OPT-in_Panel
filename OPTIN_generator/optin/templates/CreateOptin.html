@@ -1,0 +1,98 @@
+<!-- side bar -->
+{% extends 'base.html' %}
+{% block content %}
+<div class="w-100 d-flex flex-row justify-content-evenly">
+  <section class="col-5">
+    <h4 class="text-center bg-success-subtle text-success p-2">Create OPT-in</h4>
+    <form class="form-add shadow-sm border p-2" action="{% url 'Add_OPTIN' %}" method="post"
+      enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="mt-2">
+        <label class="d-block">NAME</label>
+        <input type="text" name="name" class="form-control" />
+      </div>
+
+      <div class="mt-2">
+        <label class="d-block">NUMBER</label>
+        <input type="text" name="number" class="form-control" />
+      </div>
+
+      <div class="mt-2">
+        <label class="d-block">EMAIL</label>
+        <input type="email" name="email" class="form-control" />
+      </div>
+
+      <div class="mt-2">
+        <label class="d-block">DATE</label>
+        <input type="date" name="date" class="form-control" />
+      </div>
+
+      <div class="mt-2">
+        <label class="d-block">HEADER FOOTER</label>
+        <select aria-label="Default select example" name="header_footer" class="form-control">
+          <option selected>Select</option>
+          {% for i in headerFooter %}
+          <option value="{{i.id}}" name="header_footer">{{i.name}}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="d-flex flex-column">
+        <button class="btn bg-success text-white mt-4 px-4 w-100" type="submit" style="width:130px">
+          Save
+        </button>
+        <hr>
+        <button type="button" class="btn btn-success my-1 w-100" data-bs-toggle="modal" data-bs-target="#exampleModal"
+          style="width:130px">
+          Bulk Upload
+        </button> Upload csv file(.csv)
+        <br>
+      </div>
+    </form>
+  </section>
+
+</div>
+
+
+
+<!-- Modal -->
+<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-success-subtle">
+        <h5 class="modal-title" id="exampleModalLabel">Upload csv file to Ganerate bulk option </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form method="post" enctype="multipart/form-data" action="{% url 'upload_csv' %}">
+          {% csrf_token %}
+          <div class="mt-2">
+            <label class="d-block">UPLOAD CSV FILE</label>
+            <input type="file" name="file" class="form-control" required>
+          </div>
+          <div class="mt-2">
+            <label class="d-block">SELECT HEADER/FOOTER</label>
+            <select name="header_footer" class="form-control">
+              <option selected>Select</option>
+              {% for hf in headerFooter %}
+              <option value="{{ hf.id }}">{{ hf.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn btn-success mt-3">Upload</button>
+          <button type="button" class="btn btn-secondary mt-3" data-bs-dismiss="modal">Close</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% for message in messages %}
+<div class="alert mt-2 alert-danger alert-{{ message.tags }}">
+  {{ message }}
+</div>
+{% endfor %}
+
+
+{% endblock %}

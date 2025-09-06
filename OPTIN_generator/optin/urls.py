@@ -6,9 +6,11 @@ from django.conf.urls.static import static
 
 
 urlpatterns=[
-    path('', views.userlogin, name='userlogin'), 
+    path('',views.index, name='index'),
+    path('login', views.userlogin, name='userlogin'), 
     path('user_logout', views.user_logout, name='user_logout'),   
     path('optin',views.Add_OPTIN, name='Add_OPTIN'),   
+    path('create_optin', views.optin_createPage, name="optin_createPage"),
     path('delete/<int:id>', views.delete_optin, name='delete_optin'),  
     path('headerfooter', views.headerfooter, name='headerfooter'),
     path('upload_csv', views.upload_csv, name="upload_csv"),
