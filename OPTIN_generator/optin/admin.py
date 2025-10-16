@@ -7,7 +7,7 @@ class AdminOptin(admin.ModelAdmin):
 
 @admin.register(HeaderFooter)
 class AdminHeaderFooter(admin.ModelAdmin):
-    list_display=['name', 'header', 'footer']
+    list_display=['user','name', 'header', 'footer']
 
 @admin.register(User_account)
 class AdminUser_account(admin.ModelAdmin):

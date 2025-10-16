@@ -2,16 +2,128 @@
 {% load static %}
 
 {% block css %}
+<!-- Optional: Add custom CSS for additional responsiveness -->
+<style>
+     :root {
+        --primary-color: #0d6efd;
+        --primary-subtle: #cfe2ff;
+        --primary-emphasis: #084298;
+        --light-subtle: #f8f9fa;
+        --border-radius: 16px;
+        --shadow-light: 0 4px 20px rgba(0,0,0,0.08);
+        --shadow-hover: 0 8px 30px rgba(0,0,0,0.12);
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
 
+    .modern-header {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(207, 226, 255, 0.95) 100%);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(13, 110, 253, 0.1);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-light);
+        padding: 1.5rem 2rem;
+        margin-bottom: 2rem;
+        position: sticky;
+        top: 5px;
+        z-index: 100;
+        transition: var(--transition);
+    }
+
+    .modern-header:hover {
+        box-shadow: var(--shadow-hover);
+        transform: translateY(-2px);
+    }
+
+    .header-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary-emphasis);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .add-new-btn {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-emphasis) 100%);
+        border: none;
+        border-radius: 50px;
+        padding: 0.75rem 1.5rem;
+        color: white;
+        font-weight: 600;
+        transition: var(--transition);
+        box-shadow: 0 4px 15px rgba(13, 110, 253, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .add-new-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: var(--transition);
+    }
+
+    .add-new-btn:hover::before {
+        left: 100%;
+    }
+
+    .add-new-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(13, 110, 253, 0.4);
+        color: white;
+    }
+    .card-body{
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(207, 226, 255, 0.95) 100%);
+    }
+
+    @media (max-width: 575.98px) {
+        .card-body {
+            padding: 1rem !important;
+        }
+
+        .py-3 {
+            padding-top: 1rem !important;
+            padding-bottom: 1rem !important;
+        }
+    }
+
+    /* No additional column adjustments needed with Bootstrap classes */
+
+    /* Ensure images maintain aspect ratio */
+    .card img {
+        object-fit: cover;
+        transition: transform 0.2s ease;
+    }
+
+    .card:hover img {
+        transform: scale(1.02);
+    }
+</style>
 {% endblock %}
 
 {% block content %}
 
 <div class="container">
     <div class="login">
-        <div class="row m-5 justify-content-center ">
-        
-            <div class="col-6 border rounded feature-card p-3 g-0">
+        <!-- Modern Header -->
+        <div class="modern-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="header-title">
+                    🎨 Header & Footer Templates
+                </h1>
+                <button data-bs-toggle="modal" data-bs-target="#headerfootermodel" class="add-new-btn"
+                    title="Create new template">
+                    ✨ Add New Template
+                </button>
+            </div>
+        </div>
+
+        <!-- <div class="col-12 col-sm-6 col-md-5 border rounded feature-card p-3 g-0">
                 <h3 class="text-center">Add Header and Footer</h3>
                 <form method="post" action="{% url 'headerfooter' %}" enctype="multipart/form-data">
                     {% csrf_token %}
@@ -24,12 +136,75 @@
                     <button type="submit" class="btn bg-primary-subtle mt-2 w-100">submit</button>
                     <samp class="text-white">{{message}}</samp>
                 </form>
+            </div> -->
+
+        <!-- Removed container-fluid as it's inside container -->
+        <div class="col-12 mt-3">
+            <div class="row g-4 g-md-4">
+                {% for item in headerFooter %}
+                <!-- Fixed responsive classes to match your requirement -->
+                <div class="col-12 col-lg-6 col-xxl-4">
+                    <div class="card border-0  h-100">
+                        <div class="card-body p-3 p-md-4 bg-light-subtle rounded-2 shadow  border border-primary">
+                            <h5 class="card-title mb-3 text-truncate">{{item.name}}</h5>
+
+                            <!-- Header Image -->
+                            <div class="mb-3">
+                                <img src="{{item.header.url}}" alt="{{item.name}} header"
+                                    class="img-fluid shadow-sm w-100" loading="lazy">
+                            </div>
+
+                            <!-- Spacer -->
+                            <div class="py-5 py-md-5 "></div>
+
+                            <!-- Footer Image -->
+                            <div class="mt-auto">
+                                <img src="{{item.footer.url}}" alt="{{item.name}} footer"
+                                    class="img-fluid shadow-sm w-100" loading="lazy">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
             </div>
         </div>
     </div>
 </div>
-{% endblock %}
+</div>
 
+<!-- Modal -->
+<div class="modal fade" id="headerfootermodel" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary-subtle ">
+                <h5 class="modal-title" id="exampleModalLabel">Modal title</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+
+                <h3 class="text-center">Add Header and Footer</h3>
+                <form method="post" action="{% url 'headerfooter' %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <label for="" class="mt-2">Header footer</label>
+                    <input type="text" class="form-control" name="name">
+                    <label for="" class="mt-2">Header</label>
+                    <input type="file" class="form-control" name="header">
+                    <label for="" class="mt-2 ">Footer</label>
+                    <input type="file" class="form-control" name="footer">
+                    <button type="submit" class="btn bg-primary-subtle mt-2 w-100">submit</button>
+                    <samp class="text-white">{{message}}</samp>
+                </form>
+
+            </div>
+            <div class="modal-footer bg-primary-subtle">
+                <!-- <button type="button" class="btn btn-secondary text-dark" data-bs-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-primary">Save changes</button> -->
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
 
 {% block js %}
 

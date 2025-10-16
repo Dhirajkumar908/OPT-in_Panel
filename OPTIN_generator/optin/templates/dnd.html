@@ -1,60 +1,739 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block css %}{% endblock %}
+{% block css %}
+<style>
+    :root {
+        --primary-color: #0d6efd;
+        --primary-subtle: #cfe2ff;
+        --primary-emphasis: #084298;
+        --success-color: #198754;
+        --danger-color: #dc3545;
+        --warning-color: #ffc107;
+        --border-radius: 16px;
+        --shadow-light: 0 4px 20px rgba(0,0,0,0.08);
+        --shadow-hover: 0 8px 30px rgba(0,0,0,0.12);
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
 
-{% block content %}
-<div class="" style="margin-left: 20px;">    
-    {% if msg %}
-    <span id="msg"><mark>{{msg}}</mark></span>
-    {% endif %}
+    body {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
 
-  <p>All dnd files</p>
-    <table class="table" border="1">
-        <thead>
-            <td>User Name</td>
-            <td>DND file</td>
-            <td>Non DND file</td>
-            <td>Create time</td>
-            <td>Action</td>
-        </thead>
-        {% for file in user_files %}
+    .page-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(207,226,255,0.95) 100%);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(13, 110, 253, 0.1);
+        border-radius: var(--border-radius);
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-light);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+    }
+
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--primary-emphasis);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .page-subtitle {
+        font-size: 1.1rem;
+        color: #6c757d;
+        margin: 0.5rem 0 0 0;
+        font-weight: 500;
+    }
+
+    .success-message {
+        background: linear-gradient(135deg, #d1e7dd 0%, #a3cfbb 100%);
+        color: var(--success-color);
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        border: none;
+        box-shadow: var(--shadow-light);
+        margin-bottom: 1.5rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        animation: slideDown 0.5s ease-out;
+    }
+
+    @keyframes slideDown {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .upload-section {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-light);
+        padding: 2.5rem;
+        margin-bottom: 3rem;
+        position: relative;
+        overflow: hidden;
+        transition: var(--transition);
+    }
+
+    .upload-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary-color), var(--primary-emphasis));
+    }
+
+    .upload-section:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .section-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--primary-emphasis);
+        margin: 0 0 2rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .upload-form {
+        display: grid;
+        gap: 2rem;
+    }
+
+    .form-group-modern {
+        position: relative;
+    }
+
+    .form-label-modern {
+        font-weight: 700;
+        color: var(--primary-emphasis);
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1.1rem;
+    }
+
+    .file-input-container {
+        position: relative;
+        background: linear-gradient(135deg, #f8f9ff 0%, #f0f4ff 100%);
+        border: 2px dashed var(--primary-color);
+        border-radius: 12px;
+        padding: 2rem;
+        text-align: center;
+        transition: var(--transition);
+        cursor: pointer;
+    }
+
+    .file-input-container:hover {
+        background: linear-gradient(135deg, #f0f4ff 0%, #e8f0ff 100%);
+        border-color: var(--primary-emphasis);
+        transform: translateY(-2px);
+    }
+
+    .file-input-container.dragover {
+        background: linear-gradient(135deg, #e8f0ff 0%, #d6e8ff 100%);
+        border-color: var(--primary-emphasis);
+        transform: scale(1.02);
+    }
+
+    .file-input {
+        position: absolute;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+    }
+
+    .file-input-content {
+        pointer-events: none;
+    }
+
+    .file-icon {
+        font-size: 3rem;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+    }
+
+    .file-text {
+        font-size: 1.1rem;
+        color: var(--primary-emphasis);
+        font-weight: 600;
+    }
+
+    .file-subtext {
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin-top: 0.5rem;
+    }
+
+    .radio-group {
+        display: flex;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .radio-item {
+        position: relative;
+        flex: 1;
+        min-width: 200px;
+    }
+
+    .radio-input {
+        position: absolute;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    .radio-card {
+        background: white;
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        padding: 1.5rem;
+        cursor: pointer;
+        transition: var(--transition);
+        text-align: center;
+        display: block;
+    }
+
+    .radio-input:checked + .radio-card {
+        border-color: var(--primary-color);
+        background: linear-gradient(135deg, #f8f9ff 0%, #f0f4ff 100%);
+        box-shadow: 0 4px 20px rgba(13, 110, 253, 0.15);
+        transform: translateY(-2px);
+    }
+
+    .radio-card:hover {
+        border-color: var(--primary-color);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-light);
+    }
+
+    .radio-title {
+        font-weight: 600;
+        color: var(--primary-emphasis);
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .radio-description {
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+
+    .upload-btn {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-emphasis) 100%);
+        border: none;
+        border-radius: 12px;
+        padding: 1rem 3rem;
+        color: white;
+        font-weight: 700;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+        justify-self: start;
+    }
+
+    .upload-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: var(--transition);
+    }
+
+    .upload-btn:hover::before {
+        left: 100%;
+    }
+
+    .upload-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(13, 110, 253, 0.4);
+        color: white;
+    }
+
+    .files-section {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-light);
+        overflow: hidden;
+    }
+
+    .section-header {
+        background: linear-gradient(135deg, var(--primary-subtle) 0%, rgba(207,226,255,0.7) 100%);
+        padding: 1.5rem 2rem;
+        border-bottom: 1px solid rgba(13, 110, 253, 0.1);
+    }
+
+    .files-table {
+        margin: 0;
+        border: none;
+    }
+
+    .table-modern {
+        margin: 0;
+    }
+
+    .table-modern thead th {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border: none;
+        padding: 1.5rem 1rem;
+        font-weight: 700;
+        color: var(--primary-emphasis);
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+
+    .table-modern tbody td {
+        padding: 1.5rem 1rem;
+        border: none;
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+        vertical-align: middle;
+        font-weight: 500;
+    }
+
+    .table-modern tbody tr {
+        transition: var(--transition);
+    }
+
+    .table-modern tbody tr:hover {
+        background: linear-gradient(135deg, #f8f9ff 0%, #f0f4ff 100%);
+        transform: scale(1.01);
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .download-link {
+        background: linear-gradient(135deg, var(--success-color) 0%, #146c43 100%);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 25px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .download-link:hover {
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(25, 135, 84, 0.3);
+    }
+
+    .delete-btn {
+        background: linear-gradient(135deg, var(--danger-color) 0%, #b02a37 100%);
+        border: none;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition);
+        cursor: pointer;
+    }
+
+    .delete-btn:hover {
+        transform: translateY(-2px) scale(1.1);
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+    }
+
+    .delete-icon {
+        width: 20px;
+        height: 20px;
+        filter: brightness(0) invert(1);
+    }
+
+    .user-badge {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-emphasis) 100%);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 25px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .date-badge {
+        background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 25px;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #6c757d;
+    }
+
+    .empty-state-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+    .loading-spinner {
+        display: none;
+        width: 20px;
+        height: 20px;
+        border: 2px solid #f3f3f3;
+        border-top: 2px solid var(--primary-color);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-left: 0.5rem;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 768px) {
+        .page-container {
+            padding: 1rem;
+        }
         
-        <tbody >
-            <td>{{file.user}}</td>
-            <td><a href="{{ file.dnd_file.url }}" download>Download DND File</a></td>
-            <td><a href="{{ file.non_dnd_file.url }}" download>Download NON-DND File</a></td>
-            <td>{{file.created_at}}</td>
-            <td><a href="delete_dndfile/{{file.id}}"><img src="{% static 'img/delete.png' %}" alt="" width="30" height="20" /></a></td>
-        </tbody>
-        {% endfor %}
-    </table>
-</div>
+        .page-title {
+            font-size: 2rem;
+        }
+        
+        .upload-section, .page-header {
+            padding: 1.5rem;
+        }
+        
+        .radio-group {
+            flex-direction: column;
+        }
+        
+        .upload-btn {
+            width: 100%;
+            justify-self: stretch;
+        }
+        
+        .table-responsive {
+            border-radius: 12px;
+            box-shadow: var(--shadow-light);
+        }
+    }
+
+    .progress-bar {
+        display: none;
+        width: 100%;
+        height: 8px;
+        background: #e9ecef;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-top: 1rem;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--primary-color), var(--primary-emphasis));
+        width: 0%;
+        transition: width 0.3s ease;
+    }
+</style>
 {% endblock %}
 
-<!--side block area start -->
-{% block sidebar %}
-<p>DND Filter</p>
-<form method="post" enctype="multipart/form-data" class="p-3  border rounded shadow-sm">
-    {% csrf_token %}
-    <div class="mb-3">
-        <label class="form-label ">{{ form.file.label }}</label>
-        {{ form.file }}
+{% block content %}
+<div class="page-container">
+    <!-- Success Message -->
+    {% if msg %}
+    <div class="success-message">
+        <span>✅</span>
+        <span>{{msg}}</span>
     </div>
-    <div class="mb-3 ">
-        <label class="form-label ">{{ form.output_format.label }}</label>
-        <div class="form-check">
-            {{ form.output_format }}
+    {% endif %}
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1 class="page-title">
+            🚫 DND Filter System
+        </h1>
+        <p class="page-subtitle">Upload and filter your contact lists to remove DND numbers</p>
+    </div>
+
+    <!-- Upload Section -->
+    <div class="upload-section">
+        <h2 class="section-title">
+            📤 Upload & Process Files
+        </h2>
+        
+        <form method="post" enctype="multipart/form-data" class="upload-form" id="uploadForm">
+            {% csrf_token %}
+            
+            <div class="form-group-modern">
+                <label class="form-label-modern">
+                    📁 {{ form.file.label }}
+                </label>
+                <div class="file-input-container" id="fileDropZone">
+                    {{ form.file }}
+                    <div class="file-input-content">
+                        <div class="file-icon">📊</div>
+                        <div class="file-text">Drop your file here or click to browse</div>
+                        <div class="file-subtext">Supported formats: CSV, Excel (.xlsx, .xls)</div>
+                    </div>
+                </div>
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <div class="form-group-modern">
+                <label class="form-label-modern">
+                    ⚙️ {{ form.output_format.label }}
+                </label>
+                <div class="radio-group">
+                    {% for radio in form.output_format %}
+                    <div class="radio-item">
+                        {{ radio.tag }}
+                        <label for="{{ radio.id_for_label }}" class="radio-card">
+                            <div class="radio-title">
+                                {% if radio.choice_label == " CSV format" %}
+                                    📄 CSV Format
+                                {% elif radio.choice_label == "Txt formate" %}
+                                    📝 TXT Format
+                                {% else %}
+                                    📄 {{ radio.choice_label }}
+                                {% endif %}
+                            </div>
+                            <div class="radio-description">
+                                {% if radio.choice_label == " CSV format" %}
+                                    Comma-separated values file
+                                {% elif radio.choice_label == "Txt formate" %}
+                                    Plain text file format
+                                {% else %}
+                                    {{ radio.choice_label }}
+                                {% endif %}
+                            </div>
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <button type="submit" class="upload-btn" id="uploadBtn">
+                <span>🚀 Process File</span>
+                <div class="loading-spinner" id="loadingSpinner"></div>
+            </button>
+        </form>
+    </div>
+
+    <!-- Files Section -->
+    <div class="files-section">
+        <div class="section-header">
+            <h2 class="section-title">
+                📋 Processed Files History
+            </h2>
+        </div>
+        
+        <div class="table-responsive">
+            {% if user_files %}
+            <table class="table table-modern">
+                <thead>
+                    <tr>
+                        <th>👤 User</th>
+                        <th>🚫 DND File</th>
+                        <th>✅ Non-DND File</th>
+                        <th>📅 Created</th>
+                        <th>🗑️ Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for file in user_files %}
+                    <tr>
+                        <td>
+                            <div class="user-badge">
+                                👤 {{file.user}}
+                            </div>
+                        </td>
+                        <td>
+                            <a href="{{ file.dnd_file.url }}" download class="download-link">
+                                📥 Download DND
+                            </a>
+                        </td>
+                        <td>
+                            <a href="{{ file.non_dnd_file.url }}" download class="download-link">
+                                📥 Download Non-DND
+                            </a>
+                        </td>
+                        <td>
+                            <div class="date-badge">
+                                🕒 {{file.created_at|date:"M d, Y"}}
+                            </div>
+                        </td>
+                        <td>
+                            <a href="delete_dndfile/{{file.id}}" 
+                               onclick="return confirm('Are you sure you want to delete this file?')"
+                               class="delete-btn"
+                               title="Delete file">
+                                <img src="{% static 'img/delete.png' %}" alt="Delete" class="delete-icon" />
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">📂</div>
+                <h3>No Files Processed Yet</h3>
+                <p>Upload your first file to see the processing history here!</p>
+            </div>
+            {% endif %}
         </div>
     </div>
-    <div class="mb-3">
-      <button type="submit" class="btn btn-success">Upload</button>
-    </div>
-</form>
+</div>
 {% endblock %}
 
 {% block js %}
 <script>
+document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.querySelector('input[type="file"]');
+    const dropZone = document.getElementById('fileDropZone');
+    const uploadForm = document.getElementById('uploadForm');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const loadingSpinner = document.getElementById('loadingSpinner');
+    const progressBar = document.getElementById('progressBar');
+    const progressFill = document.getElementById('progressFill');
+
+    // File drag and drop functionality
+    dropZone.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        dropZone.classList.add('dragover');
+    });
+
+    dropZone.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+    });
+
+    dropZone.addEventListener('drop', function(e) {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            fileInput.files = files;
+            updateFileDisplay(files[0]);
+        }
+    });
+
+    // File input change handler
+    fileInput.addEventListener('change', function(e) {
+        if (e.target.files.length > 0) {
+            updateFileDisplay(e.target.files[0]);
+        }
+    });
+
+    function updateFileDisplay(file) {
+        const content = dropZone.querySelector('.file-input-content');
+        content.innerHTML = `
+            <div class="file-icon">✅</div>
+            <div class="file-text">Selected: ${file.name}</div>
+            <div class="file-subtext">Size: ${(file.size / 1024 / 1024).toFixed(2)} MB</div>
+        `;
+    }
+
+    // Form submission with loading state
+    uploadForm.addEventListener('submit', function(e) {
+        uploadBtn.disabled = true;
+        loadingSpinner.style.display = 'block';
+        progressBar.style.display = 'block';
+        
+        // Simulate progress (replace with actual progress if available)
+        let progress = 0;
+        const interval = setInterval(function() {
+            progress += Math.random() * 15;
+            if (progress >= 90) {
+                clearInterval(interval);
+            }
+            progressFill.style.width = Math.min(progress, 90) + '%';
+        }, 200);
+    });
+
+    // Add smooth animations to table rows
+    const tableRows = document.querySelectorAll('.table-modern tbody tr');
+    tableRows.forEach((row, index) => {
+        row.style.animationDelay = `${index * 0.1}s`;
+        row.classList.add('animate-in');
+    });
+
+    // Auto-hide success message
+    const successMessage = document.querySelector('.success-message');
+    if (successMessage) {
+        setTimeout(() => {
+            successMessage.style.opacity = '0';
+            successMessage.style.transform = 'translateY(-20px)';
+            setTimeout(() => {
+                successMessage.style.display = 'none';
+            }, 300);
+        }, 5000);
+    }
+});
+
+// Add CSS animation class
+const style = document.createElement('style');
+style.textContent = `
+    .animate-in {
+        opacity: 0;
+        transform: translateY(20px);
+        animation: slideInUp 0.6s ease-out forwards;
+    }
     
+    @keyframes slideInUp {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+`;
+document.head.appendChild(style);
 </script>
 {% endblock %}

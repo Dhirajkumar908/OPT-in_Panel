@@ -100,8 +100,10 @@ def headerfooter(request):
         footer=request.FILES.get('footer')
         headerfooter=HeaderFooter(name=name, header=header, footer=footer)
         headerfooter.save()
-        return render(request, 'headerfooter.html',{"message":"header Footer added successfuly"})
-    return render(request, 'headerfooter.html')
+        headers=HeaderFooter.objects.filter(user=request.user)
+        return render(request, 'headerfooter.html',{"message":"header Footer added successfuly","headerFooter":headers })
+    headers=HeaderFooter.objects.filter(user=request.user)
+    return render(request, 'headerfooter.html',{"headerFooter":headers})
 
 @user_passes_test(is_user_authenticated, login_url='userlogin')
 def upload_csv(request):

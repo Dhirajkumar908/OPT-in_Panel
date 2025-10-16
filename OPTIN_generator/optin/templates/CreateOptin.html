@@ -1,98 +1,356 @@
-<!-- side bar -->
 {% extends 'base.html' %}
+{% block css %}
+<style>
+  :root {
+    --primary-color: #0d6efd;
+    --primary-subtle: #cfe2ff;
+    --primary-emphasis: #084298;
+    --border-radius: 16px;
+    --shadow-light: 0 4px 20px rgba(0,0,0,0.08);
+    --shadow-hover: 0 8px 30px rgba(0,0,0,0.12);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .modern-container {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    min-height: 100vh;
+    padding: 2rem 0;
+  }
+
+  .form-card {
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-light);
+    transition: var(--transition);
+    border: none;
+    overflow: hidden;
+  }
+
+  .form-card:hover {
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
+  }
+
+  .card-header-modern {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-emphasis) 100%);
+    color: white;
+    padding: 1.5rem;
+    text-align: center;
+    border: none;
+    position: relative;
+  }
+
+  .card-header-modern::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+  }
+
+  .card-header-modern h4 {
+    margin: 0;
+    font-weight: 600;
+    font-size: 1.5rem;
+    letter-spacing: 0.5px;
+  }
+
+  .form-body {
+    padding: 2rem;
+  }
+
+  .form-floating {
+    margin-bottom: 1.5rem;
+  }
+
+  .form-floating label {
+    color: #6c757d;
+    font-weight: 500;
+  }
+
+  .form-control, .form-select {
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    transition: var(--transition);
+    font-size: 1rem;
+    background: #fafafa;
+  }
+
+  .form-control:focus, .form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+    background: white;
+  }
+
+  .btn-modern {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-emphasis) 100%);
+    border: none;
+    border-radius: 12px;
+    padding: 0.875rem 2rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-modern::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: var(--transition);
+  }
+
+  .btn-modern:hover::before {
+    left: 100%;
+  }
+
+  .btn-modern:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(13, 110, 253, 0.3);
+  }
+
+  .btn-outline-modern {
+    background: white;
+    border: 2px solid var(--primary-color);
+    color: var(--primary-color);
+    border-radius: 12px;
+    padding: 0.875rem 2rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: var(--transition);
+  }
+
+  .btn-outline-modern:hover {
+    background: var(--primary-color);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(13, 110, 253, 0.3);
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    margin: 2rem 0;
+  }
+
+  .divider::before,
+  .divider::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #dee2e6, transparent);
+  }
+
+  .divider span {
+    padding: 0 1rem;
+    color: #6c757d;
+    font-weight: 500;
+    font-size: 0.9rem;
+  }
+
+  .upload-section {
+    background: linear-gradient(135deg, #f8f9ff 0%, #f0f4ff 100%);
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+    border: 2px dashed var(--primary-color);
+    transition: var(--transition);
+  }
+
+  .upload-section:hover {
+    background: linear-gradient(135deg, #f0f4ff 0%, #e8f0ff 100%);
+    border-color: var(--primary-emphasis);
+  }
+
+  .upload-icon {
+    font-size: 2.5rem;
+    color: var(--primary-color);
+    margin-bottom: 1rem;
+  }
+
+  .modal-modern .modal-content {
+    border-radius: var(--border-radius);
+    border: none;
+    box-shadow: var(--shadow-hover);
+  }
+
+  .modal-modern .modal-header {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-emphasis) 100%);
+    color: white;
+    border: none;
+    border-radius: var(--border-radius) var(--border-radius) 0 0;
+  }
+
+  .alert-modern {
+    border-radius: 12px;
+    border: none;
+    padding: 1rem 1.5rem;
+    font-weight: 500;
+    box-shadow: var(--shadow-light);
+  }
+
+  .floating-animation {
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .glassmorphism {
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  @media (max-width: 768px) {
+    .modern-container {
+      padding: 1rem;
+    }
+    
+    .form-body {
+      padding: 1.5rem;
+    }
+    
+    .card-header-modern {
+      padding: 1rem;
+    }
+  }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="w-100 d-flex flex-row justify-content-evenly">
-  <section class="col-5">
-    <h4 class="text-center bg-success-subtle text-success p-2">Create OPT-in</h4>
-    <form class="form-add shadow-sm border p-2" action="{% url 'Add_OPTIN' %}" method="post"
-      enctype="multipart/form-data">
-      {% csrf_token %}
-      <div class="mt-2">
-        <label class="d-block">NAME</label>
-        <input type="text" name="name" class="form-control" />
-      </div>
-
-      <div class="mt-2">
-        <label class="d-block">NUMBER</label>
-        <input type="text" name="number" class="form-control" />
-      </div>
-
-      <div class="mt-2">
-        <label class="d-block">EMAIL</label>
-        <input type="email" name="email" class="form-control" />
-      </div>
-
-      <div class="mt-2">
-        <label class="d-block">DATE</label>
-        <input type="date" name="date" class="form-control" />
-      </div>
-
-      <div class="mt-2">
-        <label class="d-block">HEADER FOOTER</label>
-        <select aria-label="Default select example" name="header_footer" class="form-control">
-          <option selected>Select</option>
-          {% for i in headerFooter %}
-          <option value="{{i.id}}" name="header_footer">{{i.name}}</option>
-          {% endfor %}
-        </select>
-      </div>
-
-      <div class="d-flex flex-column">
-        <button class="btn bg-success text-white mt-4 px-4 w-100" type="submit" style="width:130px">
-          Save
-        </button>
-        <hr>
-        <button type="button" class="btn btn-success my-1 w-100" data-bs-toggle="modal" data-bs-target="#exampleModal"
-          style="width:130px">
-          Bulk Upload
-        </button> Upload csv file(.csv)
-        <br>
-      </div>
-    </form>
-  </section>
-
-</div>
-
-
-
-<!-- Modal -->
-<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header bg-success-subtle">
-        <h5 class="modal-title" id="exampleModalLabel">Upload csv file to Ganerate bulk option </h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form method="post" enctype="multipart/form-data" action="{% url 'upload_csv' %}">
-          {% csrf_token %}
-          <div class="mt-2">
-            <label class="d-block">UPLOAD CSV FILE</label>
-            <input type="file" name="file" class="form-control" required>
+<div class="modern-container">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-8 col-xl-6">
+        <div class="form-card floating-animation">
+          <div class="card-header-modern">
+            <h4>🚀 Create OPT-in</h4>
           </div>
-          <div class="mt-2">
-            <label class="d-block">SELECT HEADER/FOOTER</label>
-            <select name="header_footer" class="form-control">
-              <option selected>Select</option>
-              {% for hf in headerFooter %}
-              <option value="{{ hf.id }}">{{ hf.name }}</option>
-              {% endfor %}
-            </select>
-          </div>
-          <button type="submit" class="btn btn-success mt-3">Upload</button>
-          <button type="button" class="btn btn-secondary mt-3" data-bs-dismiss="modal">Close</button>
-        </form>
-      </div>
+          
+          <div class="form-body">
+            <form action="{% url 'Add_OPTIN' %}" method="post" enctype="multipart/form-data">
+              {% csrf_token %}
+              
+              <div class="form-floating">
+                <input type="text" name="name" class="form-control" id="name" placeholder="Full Name" required>
+                <label for="name">👤 Full Name</label>
+              </div>
 
+              <div class="form-floating">
+                <input type="text" name="number" class="form-control" id="number" placeholder="Phone Number" required>
+                <label for="number">📱 Phone Number</label>
+              </div>
+
+              <div class="form-floating">
+                <input type="email" name="email" class="form-control" id="email" placeholder="Email Address" required>
+                <label for="email">📧 Email Address</label>
+              </div>
+
+              <div class="form-floating">
+                <input type="date" name="date" class="form-control" id="date" required>
+                <label for="date">📅 Date</label>
+              </div>
+
+              <div class="form-floating">
+                <select name="header_footer" class="form-select" id="headerFooter" required>
+                  <option value="" disabled selected>Choose Header/Footer Template</option>
+                  {% for i in headerFooter %}
+                  <option value="{{i.id}}">{{i.name}}</option>
+                  {% endfor %}
+                </select>
+                <label for="headerFooter">🎨 Header/Footer Template</label>
+              </div>
+
+              <button type="submit" class="btn btn-modern w-100 mb-3 text-light">
+                💾 Save OPT-in
+              </button>
+
+              <div class="divider">
+                <span>OR</span>
+              </div>
+
+              <div class="upload-section">
+                <div class="upload-icon">📄</div>
+                <p class="mb-3 text-muted">Need to upload multiple entries?</p>
+                <button type="button" class="btn btn-outline-modern" data-bs-toggle="modal" data-bs-target="#uploadModal">
+                  📤 Bulk Upload CSV
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
 
-{% for message in messages %}
-<div class="alert mt-2 alert-danger alert-{{ message.tags }}">
-  {{ message }}
+<!-- Modern Modal -->
+<div class="modal fade modal-modern" id="uploadModal" tabindex="-1" aria-labelledby="uploadModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="uploadModalLabel">📊 Bulk CSV Upload</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <form method="post" enctype="multipart/form-data" action="{% url 'upload_csv' %}">
+          {% csrf_token %}
+          
+          <div class="form-floating mb-3">
+            <input type="file" name="file" class="form-control" id="csvFile" accept=".csv" required>
+            <label for="csvFile">📁 Choose CSV File</label>
+          </div>
+
+          <div class="form-floating mb-4">
+            <select name="header_footer" class="form-select" id="modalHeaderFooter" required>
+              <option value="" disabled selected>Select Template</option>
+              {% for hf in headerFooter %}
+              <option value="{{ hf.id }}">{{ hf.name }}</option>
+              {% endfor %}
+            </select>
+            <label for="modalHeaderFooter">🎨 Header/Footer Template</label>
+          </div>
+
+          <div class="d-grid">
+            <button type="submit" class="btn btn-modern">
+              🚀 Upload & Process
+            </button>
+          </div>
+        </form>
+
+        <div class="mt-4 p-3" style="background: #f8f9fa; border-radius: 8px;">
+          <small class="text-muted">
+            <strong>📝 CSV Format:</strong> Ensure your CSV includes columns: name, number, email, date
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
-{% endfor %}
 
-
+<!-- Modern Alert Messages -->
+<div class="container mt-3">
+  {% for message in messages %}
+  <div class="alert alert-modern alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+    <strong>
+      {% if message.tags == 'success' %}🎉{% elif message.tags == 'error' %}⚠️{% else %}ℹ️{% endif %}
+    </strong>
+    {{ message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}
+</div>
 {% endblock %}

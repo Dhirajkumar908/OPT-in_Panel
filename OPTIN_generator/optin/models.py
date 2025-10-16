@@ -3,6 +3,7 @@ from django.contrib.auth.models import User
 
 #header footer image model for optin 
 class HeaderFooter(models.Model):
+    user=models.ForeignKey(User, on_delete=models.CASCADE, null=True)
     name=models.CharField(max_length=100)
     header=models.ImageField(upload_to='media')
     footer=models.ImageField(upload_to='media')
@@ -41,3 +42,5 @@ class DND_credit(models.Model):
     user_name=models.ForeignKey(User, on_delete=models.CASCADE)
     credit=models.IntegerField()
     added_at=models.DateTimeField(auto_now_add=True)
+
+
